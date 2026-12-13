@@ -516,11 +516,22 @@ const HOUSE_LAYERS = ['day-closed', 'day-car', 'night-closed', 'night-car'];
 const sceneMarkup = (blocks, units, ev, _evOnDock) => {
     const VW = VIEW_W;
     const RX = VW - 54; // right hand text anchor
-    const G2 = 660; // second guide line
-    // the captions carry the direction in words ("Netz · Einspeisung"), so the
-    // columns need more room than the bare numbers did
-    const GB = 412; // storage value up to "100% · 10.2 kW"
-    const G3 = 570; // grid caption, longest is the German "Netz · Einspeisung"
+    // The four leader lines come from one set of numbers and are mirrored:
+    // left pair (solar / storage) and right pair (grid / home) share an x,
+    // mirrored about the vertical centre; top and bottom lines are mirrored
+    // about the horizontal centre. The captions carry the direction in words
+    // ("Netz · Einspeisung"), so the columns need room for them: the left
+    // column holds the storage value up to "100% · 10.2 kW", the right one
+    // the German grid caption.
+    const VH = 1040;
+    const GL = 412; // left leader line
+    const GR = VW - GL; // right leader line
+    const LEAD_END = 14; // where a line meets the card edge
+    const LEAD_LEN = 136; // visible length, dot included
+    const leader = (x, top) => {
+        const [y0, y1] = top ? [LEAD_END, LEAD_END + LEAD_LEN] : [VH - LEAD_END, VH - LEAD_END - LEAD_LEN];
+        return `<path d="M${x} ${y0} V${y1}"/><circle cx="${x}" cy="${y1}" r="5"/>`;
+    };
     const [gx, gy] = at(PIC.w / 2, 640);
     const [gx0, gy0] = at(930, 360);
     const cb = connBox();
@@ -534,7 +545,7 @@ const sceneMarkup = (blocks, units, ev, _evOnDock) => {
         return `<image id="ak-art-${k}" width="${nat.w}" height="${nat.h}" href="${href}"/>`;
     }).join('');
     return `
-<svg viewBox="0 0 ${VW} 1040" xmlns="http://www.w3.org/2000/svg" data-night="0" data-car="0">
+<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" data-night="0" data-car="0">
   <defs>
     ${defs}
     <radialGradient id="ak-ground" cx=".5" cy=".5" r=".5">
@@ -607,35 +618,33 @@ const sceneMarkup = (blocks, units, ev, _evOnDock) => {
   <g class="chips" id="ak-chips"></g>
 
   <g class="guides">
-    <path d="M300 14 V150"/><path d="M${G3} 14 V150"/>
-    <path d="M${GB} 872 V1024"/><path d="M${G2} 872 V1024"/>
-    <circle cx="300" cy="150" r="5"/><circle cx="${G3}" cy="150" r="5"/>
-    <circle cx="${GB}" cy="872" r="5"/><circle cx="${G2}" cy="872" r="5"/>
+    ${leader(GL, true)}${leader(GR, true)}
+    ${leader(GL, false)}${leader(GR, false)}
   </g>
 
   <g class="tap" data-tap="solar">
-    <rect x="46" y="18" width="250" height="126" fill="transparent"/>
+    <rect x="46" y="18" width="${GL - 52}" height="126" fill="transparent"/>
     <text class="cap" x="76" y="62" id="ak-solar-cap"></text>
     <text class="val" x="76" y="126" id="ak-solar-val"></text>
     <path class="chev" id="ak-solar-chev" d="M247 99 L264 113 L247 127"/>
   </g>
 
   <g class="tap" data-tap="grid">
-    <rect x="${G3 + 6}" y="18" width="${RX - G3 - 6}" height="126" fill="transparent"/>
+    <rect x="${GR + 6}" y="18" width="${RX - GR - 6}" height="126" fill="transparent"/>
     <text class="cap" x="${RX}" y="62" text-anchor="end" id="ak-grid-cap"></text>
     <path class="arrow" id="ak-grid-arrow" d="M0 0"/>
     <text class="val" x="${RX}" y="126" text-anchor="end" id="ak-grid-val"></text>
   </g>
 
   <g class="tap" data-tap="battery">
-    <rect x="46" y="876" width="${GB - 52}" height="148" fill="transparent"/>
+    <rect x="46" y="876" width="${GL - 52}" height="148" fill="transparent"/>
     <text class="cap" x="76" y="920" id="ak-store-cap"></text>
     <path class="arrow" id="ak-store-arrow" d="M88 1000 L88 958 M75 971 L88 958 L101 971"/>
     <text class="val" x="114" y="996" id="ak-store-val"></text>
   </g>
 
   <g class="tap" data-tap="home">
-    <rect x="${RX - 250}" y="876" width="250" height="148" fill="transparent"/>
+    <rect x="${GR + 6}" y="876" width="${RX - GR - 6}" height="148" fill="transparent"/>
     <text class="cap" x="${RX}" y="920" text-anchor="end" id="ak-home-cap"></text>
     <text class="val" x="${RX}" y="996" text-anchor="end" id="ak-home-val"></text>
   </g>
