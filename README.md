@@ -49,7 +49,7 @@ Copy `dist/sonnendeck-card.js` to `config/www/` and add it as a resource
 (Settings → Dashboards → ⋮ → Resources, advanced mode must be on):
 
 ```yaml
-url: /local/sonnendeck-card.js?v=0.10.1
+url: /local/sonnendeck-card.js?v=0.10.2
 type: module
 ```
 
