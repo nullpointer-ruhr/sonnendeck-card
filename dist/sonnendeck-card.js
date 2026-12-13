@@ -43,7 +43,7 @@ const EDITOR_NAME = 'sonnendeck-card-editor';
 const SUN = 'sun.sun';
 const DETAILS_NAME = 'sonnendeck-details';
 const LEGACY_NAME = 'anker-solix-flow-card';
-const CARD_VERSION = '0.10.1';
+const CARD_VERSION = '0.10.2';
 /** noise floor in W below which a flow counts as idle */
 const EPS = 10;
 /**

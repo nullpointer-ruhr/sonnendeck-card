@@ -50,7 +50,7 @@ oder Template-Sensoren.
 (Einstellungen → Dashboards → ⋮ → Ressourcen, erweiterter Modus muss an sein):
 
 ```yaml
-url: /local/sonnendeck-card.js?v=0.10.1
+url: /local/sonnendeck-card.js?v=0.10.2
 type: module
 ```
 
